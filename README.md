@@ -31,9 +31,9 @@ CHA-BAGAN OPS AI is a FinTech incident operations console and backend self-heali
 | Next.js operator console | [Vercel](https://cha-bagan-ops-ai-rho.vercel.app) | [Frontend API proxy](https://cha-bagan-ops-ai-rho.vercel.app/api/ops/healthz) |
 | NestJS API | Railway | [Backend liveness](https://backend-production-c49edbf5.up.railway.app/healthz) |
 
-The [production deployment workflow](.github/workflows/deploy.yml) runs on pushes to `main` and supports manual dispatch. It deploys the `backend/` directory to Railway and builds and deploys the `frontend/` directory on Vercel. Both jobs perform a health check after deployment.
+The [production deployment workflow](.github/workflows/deploy.yml) runs on pushes to `main` that include changes outside documentation and supports manual dispatch. It deploys the `backend/` directory to Railway and builds and deploys the `frontend/` directory on Vercel. It checks Railway readiness and Vercel's API proxy after deploying.
 
-- **Railway** uses the [backend Dockerfile](backend/Dockerfile). Configure the database and authentication settings in the runtime environment. Provision the outbox worker where the deployment requires background processing and readiness checks.
+- **Railway** uses the [backend Dockerfile](backend/Dockerfile). Configure the database and authentication settings in the runtime environment. Run the outbox worker as a separate service with `npm run worker` and the same `DATABASE_URL` as the API. The readiness check requires a reachable database and a recent worker heartbeat.
 - **Vercel** uses `BACKEND_URL` as the API origin for `/api/ops/*` and the GLITCH AGENT event stream. Set it to the Railway backend origin in the Vercel project environment.
 - **GitHub Actions** needs `RAILWAY_TOKEN` and `VERCEL_TOKEN` as repository secrets. The workflow also accepts Railway project and service variables and Vercel project and organization secrets. The [Actions page](https://github.com/shohagranasuvo/CHA-BAGAN-OPS-AI/actions) shows the status of each deploy.
 
