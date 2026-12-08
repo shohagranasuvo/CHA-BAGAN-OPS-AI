@@ -1,269 +1,169 @@
 # CHA-BAGAN OPS AI · GLITCH AGENT
 
-Autonomous Service Mesh, FinTech Incident Operations & Universal Backend Self-Healing Platform built for **AI Builders Hackathon 2026** (Track: *Agentic AI & Autonomous Systems — FinTech*, Domain: *Kolapata Pay Ltd.*).
+CHA-BAGAN OPS AI is a FinTech incident operations console and backend self-healing platform built for the **AI Builders Hackathon 2026**. It models service-mesh operations for Kolapata Pay Ltd. and follows an eight-stage workflow: **Collect → Observe → Correlate → Attribute → Decide → Remediate → Verify → Learn**. The scenario catalog covers requirements R1–R17 and scenarios A–R.
 
-Implements the complete **8-stage agentic workflow** (`Collect → Observe → Correlate → Attribute → Decide → Remediate → Verify → Learn`) across **Part I (R1–R6, Scenarios A–H)**, **Part II (R7–R17, Scenarios I–R)**, and **GLITCH AGENT** (Universal Real-Time Autonomous Self-Healing Studio, Git Commit Approval Gate, Isolated Patch Sandbox with SHA-256 Auto-Rollback, and Critical Email Alert System) — built on strict **Hexagonal Architecture** with **code-enforced guardrails outside the LLM**.
-
-## Live Deployment
-
-[Open the operator console on Vercel](https://cha-bagan-ops-ai-rho.vercel.app). The public entry point opens the sign-in screen. After signing in, the console provides views for incidents, SLOs, attribution, remediation, audit, and GLITCH AGENT.
-
-| Component | Deployment | Health check |
-| --- | --- | --- |
-| Frontend | Next.js on Vercel | [Frontend-to-API proxy](https://cha-bagan-ops-ai-rho.vercel.app/api/ops/healthz) |
-| Backend | NestJS on Railway | [Railway API](https://backend-production-c49edbf5.up.railway.app/healthz) |
-
-The [deployment workflow](.github/workflows/deploy.yml) runs both jobs on pushes to `main` and supports manual runs. The Vercel project builds from `frontend/` and uses `BACKEND_URL` as the API origin for `/api/ops/*` and the self-healing event stream. The Railway deployment builds from `backend/`. The repository's [Docker Compose stack](backend/docker-compose.yml) provides the local high-availability setup with PostgreSQL, two API replicas, an outbox worker, and Nginx.
+**[Open the live operator console](https://cha-bagan-ops-ai-rho.vercel.app)** · [Run locally](#run-locally) · [Architecture](#architecture) · [Verification](#verification)
 
 ## Screenshots
 
 | Sign in | Create an account |
 | --- | --- |
-| [![Live CHA-BAGAN sign-in page](docs/images/live-sign-in.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/login) | [![Live CHA-BAGAN registration page](docs/images/live-sign-up.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/signup) |
+| [![CHA-BAGAN sign-in screen on Vercel](docs/images/live-sign-in.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/login) | [![CHA-BAGAN registration screen on Vercel](docs/images/live-sign-up.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/signup) |
 
-## Project Layout
+## Operator Console
 
-| Path | Contents |
+| View | What you can do |
 | --- | --- |
-| [`frontend/`](frontend/) | Next.js operator console, authentication screens, API proxy, and event streaming |
-| [`backend/src/domain/`](backend/src/domain/) | Incident lifecycle, SLO evaluation, attribution, remediation policy, and agent use cases |
-| [`backend/src/adapters/`](backend/src/adapters/) | HTTP and worker entry points, PostgreSQL persistence, telemetry, reasoning, and GitOps adapters |
-| [`backend/config/`](backend/config/) and [`backend/infra/`](backend/infra/) | Adapter and policy configuration, Nginx, and observability configuration |
-| [`backend/test/`](backend/test/) and [`backend/fixtures/`](backend/fixtures/) | Automated checks and deterministic demo data |
+| Overview (`/`) | Review service and incident status, telemetry mode, and platform health. |
+| Incidents (`/incidents`) | Inspect incident evidence, track lifecycle transitions, and review verification results. |
+| SLO (`/slo`) | Inspect multi-window burn rates, review exclusions, and manage objectives. The API supports OpenSLO export. |
+| Attribution (`/attribution`) | Correlate telemetry with change events, inspect blast radius, and review evidence gaps. |
+| Remediation (`/remediation`) | Review remediation plans, approval requirements, and safety decisions. Operators can use the emergency kill switch when needed. |
+| GLITCH AGENT (`/self-heal`) | Inspect self-healing cases, verification results, commit approvals, and rollback history. Server-sent events update the view. |
+| Audit (`/audit`) | Inspect the record of incident and agent decisions. |
+| Tests (`/tests`) | View test progress and results when the demo runner is enabled and the required local tools are available. |
+| Profile (`/profile`) | Manage the operator profile and avatar. The account flow also supports password changes and resets. |
 
----
+## Live Deployment
 
-## Key Capabilities
+| Component | Hosting | Health check |
+| --- | --- | --- |
+| Next.js operator console | [Vercel](https://cha-bagan-ops-ai-rho.vercel.app) | [Frontend API proxy](https://cha-bagan-ops-ai-rho.vercel.app/api/ops/healthz) |
+| NestJS API | Railway | [Backend liveness](https://backend-production-c49edbf5.up.railway.app/healthz) |
 
-### 1. GLITCH AGENT — Universal Real-Time Self-Healing (`/self-heal`)
-- **Universal Omni-Ingest (`POST /self-heal/ingest`)**: Accepts any stack trace, unhandled HTTP 5xx crash (via `GlobalBackendSelfHealFilter`), freeform text/JSON alert, GitHub push webhook, Prometheus Alertmanager alert, or arbitrary Git diff (local repo or external polyglot services).
-- **Git Commit "Waiting for Approval" Gate**: Stage commits in `COMMIT_AWAITING_APPROVAL` (`Push Commit (Wait for Approval)`). If an operator approves a commit that triggers a post-push runtime error, **GLITCH AGENT** detects it immediately and auto-heals the source code.
-- **Isolated Verification Sandbox + Mistake-Proof Live Source Patching**:
-  - Verifies TypeScript patches in an isolated temp worktree (`tsc --noEmit` + behavioral regression probes), YAML/JSON config patches via strict parser, and external Python/JS diffs via `py_compile` / `node --check`.
-  - Rejects dangerous code primitives (`eval`, `child_process`, `process.env`, path traversal) and unsafe TypeScript bypasses (`as any`, `@ts-ignore`).
-  - Saves an immutable **SHA-256 pre-patch snapshot** before modifying live source, runs post-apply verification, automatically rolls back on regression, and provides 1-click **Rollback Source**.
-- **Real-Time Visual Pipeline & SSE Streaming (`/api/self-heal/stream`)**: Live `Outcomes` Donut, `Tool Latency` bar graph, `5-Layer Shield` Ring, tap-to-inspect 6-stage flow (`01 Ingest → 02 Shield → 03 Tools → 04 Plan → 05 Sandbox → 06 Proof`), and 1-tap case filtering (`All · Healed · Pending · Commits · Escalated`).
+The [production deployment workflow](.github/workflows/deploy.yml) runs on pushes to `main` and supports manual dispatch. It deploys the `backend/` directory to Railway and builds and deploys the `frontend/` directory on Vercel. Both jobs perform a health check after deployment.
 
-### 2. Critical Decision & Important Event Email Alerts
-- Automatic multipart **HTML + plain-text** emails via **Gmail OAuth2 REST API** (with non-blocking 3× retry, 60s deduplication, and synthetic load-test exclusion):
-  - **`CRITICAL`**: SEV-1 incidents, Emergency Kill Switch engaged, Post-push error auto-healed.
-  - **`ACTION_REQUIRED`**: Git commit staged for approval, Verified source patch ready, Remediation approval/review requested, Incident reopened.
-  - **`HIGH`**: Escalation, 5-Layer Shield prompt injection blocked, Source patch rolled back.
-  - **`IMPORTANT`**: Live source patched, Critical runtime auto-heal, Kill Switch released, Test email.
-- Live status & 1-click test email API (`GET /notifications/email/status`, `POST /notifications/email/test`) and top-bar **`Alerts ON`** panel on `/self-heal`.
+- **Railway** uses the [backend Dockerfile](backend/Dockerfile). Configure the database and authentication settings in the runtime environment. Provision the outbox worker where the deployment requires background processing and readiness checks.
+- **Vercel** uses `BACKEND_URL` as the API origin for `/api/ops/*` and the GLITCH AGENT event stream. Set it to the Railway backend origin in the Vercel project environment.
+- **GitHub Actions** needs `RAILWAY_TOKEN` and `VERCEL_TOKEN` as repository secrets. The workflow also accepts Railway project and service variables and Vercel project and organization secrets. The [Actions page](https://github.com/shohagranasuvo/CHA-BAGAN-OPS-AI/actions) shows the status of each deploy.
 
-### 3. Incident Lifecycle, Multi-Window SLOs & Attribution
-- **Multi-Window Burn-Rate SLO Engine** (`/slo`): 4-tier burn ladder, auditable exclusions, live `PATCH /slo/:service` overrides, OpenSLO export (`GET /slo/export`).
-- **Root-Cause Attribution & Blast Radius** (`/attribution`): Correlates 4 change sources, explicit evidence gaps (`NEEDS_REVIEW` on Scenario P), and service-mesh edge topology.
-- **Safety Chain & GitOps Saga** (`/incidents`, `/remediation`): 10-state lifecycle, 8-guard Chain of Responsibility, idempotent writes (`Idempotency-Key`), emergency Kill Switch (`L0` drop), and human-only incident closure.
+## Run Locally
 
-### 4. Authentication, Operator Profile & Live Test Runner
-- **HS256 Bearer JWT Auth + Durable Revocation**: `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/profile` (with compressed raster avatar upload stored in PostgreSQL), `/change-password`, and server-enforced RBAC.
-- **Built-In Live `/tests` Dashboard**: Trigger backend **Unit & Contract tests (224+)**, **Load & Concurrency tests (4 stages, 0 errors)**, and **GLITCH AGENT Self-Check** (`Rules`, `GLITCH AGENT`, `Fault Guard`) directly from the UI with live charts.
+Use **Node.js 24** and npm. The Compose setup requires Docker with Compose v2. The direct setup requires a reachable PostgreSQL database.
 
----
+### Docker Compose
 
-## System Architecture
-
-```mermaid
-flowchart LR
-  UI["Next.js 16 Operator Console (:3001)"] -->|/api/ops & SSE| LB["Nginx HA Load Balancer (:8080)"]
-  EXT["External Webhooks / Git Push / curl"] -->|X-Self-Heal-Webhook| LB
-  LB --> API1["NestJS API-1"]
-  LB --> API2["NestJS API-2"]
-  API1 --> PG[("PostgreSQL 18 · cha_bagan_ops")]
-  API2 --> PG
-  API1 --> GLITCH["GLITCH AGENT · 5-Layer Shield + Sandbox"]
-  GLITCH --> LLM["LLM Engine + Circuit Breaker → Rules Fallback"]
-  GLITCH --> MAIL["Gmail OAuth2 Critical Alert Mailer"]
-  WORKER["Outbox / Heartbeat / Remediation Worker"] --> PG
-  WORKER --> MAIL
-  API1 --> OTEL["OTel Collector → Prometheus / Loki / Tempo"]
-```
-
-- **Hexagonal Architecture (Ports & Adapters)**: `backend/src/domain/` contains **zero** imports of web frameworks, database drivers, HTTP clients, LLM SDKs, or Node/Git modules — enforced automatically on every build by [`backend/test/architecture/hexagonal-boundary.spec.ts`](backend/test/architecture/hexagonal-boundary.spec.ts).
-- **10 Core Design Patterns**: Pipes & Filters, Strategy + Specification, Chain of Responsibility (8-guard safety gate), 10-state Lifecycle State Machine, Command + GitOps Saga with reverse compensations, Transactional Outbox (`FOR UPDATE SKIP LOCKED`), Event Sourcing + CQRS, Anti-Corruption Layer, Circuit Breaker / Bulkhead / Retry Budget, and Observer / Domain Events.
-- **Additional Docs**:
-  - [Master Test Cases & Demo Guide (`TEST_CASES.md`)](TEST_CASES.md)
-  - [GLITCH AGENT Verification Cases](GLITCH_AGENT_TEST_CASES.md)
-  - [C4 Context & Container Diagrams](backend/docs/c4-architecture.md)
-  - [Architecture Decision Records (ADRs 001–009)](backend/docs/adr/)
-  - [Phase Delivery Map](backend/docs/phase-map.md) · [Judge Demo Script](backend/docs/judge-demo.md)
-
----
-
-## Quickstart & Running in VS Code
-
-### Prerequisites
-- **Node.js 22+** (Node 24 recommended), **npm**, and **Docker Compose** (or local/Supabase PostgreSQL).
-
-### Option A — Full HA Stack via Docker Compose + Frontend (Recommended)
+From the repository root, start PostgreSQL, the migration-and-seed job, both API replicas, the worker, Nginx, and the observability stack.
 
 ```bash
-# 1. Configure backend/.env (never commit .env)
-cd backend
-cp .env.example .env
-# Optional: set GEMINI_API_KEY and GMAIL_* credentials in backend/.env
+docker compose -f backend/docker-compose.yml up -d --build
+curl --retry 30 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:8080/readyz
+```
 
-# 2. Start Postgres, Bootstrap (migrate + seed), API-1, API-2, Worker, Nginx (:8080), OTel/Prometheus/Loki/Tempo
-docker compose up -d --build
+In a second terminal opened at the repository root, start the frontend and open [localhost:3001](http://localhost:3001).
 
-# 3. Verify HA stack health
-curl -fsS http://localhost:8080/ready
-curl -fsS http://localhost:8080/meta/status
-curl -fsS http://localhost:8080/notifications/email/status
-
-# 4. In a second terminal opened at the repository root, start the console
+```bash
 cd frontend
 npm ci
 BACKEND_URL=http://127.0.0.1:8080 npm run dev
 ```
 
-Open **`http://localhost:3001`**.
+After installing the frontend dependencies, `./run.sh ha` starts the Compose stack and frontend together. Use `./run.sh stop` to stop the Compose services.
 
-### Option B — Local Direct Mode (No Docker HA)
+### Direct PostgreSQL Setup
+
+Start from `backend/`. Copy [`.env.example`](backend/.env.example) to `.env`, set `DATABASE_URL`, and configure database TLS for your instance. For loopback development with PostgreSQL TLS disabled, use `DATABASE_SSL=disable`.
 
 ```bash
-# Terminal 1 — Backend API (:3000)
 cd backend
 cp .env.example .env
-# Set DATABASE_URL for your PostgreSQL instance and configure TLS in .env.
+# Edit .env before continuing.
 npm ci
 npm run build
 npm run phase1 -- migrate
 npm run seed
-npm run sample:scenarios && npm run sample:generate
-npm run start:dev
-
-# Terminal 2 — Standalone Outbox & Remediation Worker (optional)
-cd backend && npm run worker
-
-# Terminal 3 — Next.js Frontend (:3001 → defaults to http://127.0.0.1:3000)
-cd frontend && npm ci && npm run dev
+npm run start:prod
 ```
 
-> **One-Command Helper**: You can also run `./run.sh` from the repository root to start the local stack.
+Run `npm run worker` from `backend/` in a second terminal. In a third terminal, run `npm ci` and `npm run dev` from `frontend/`. Next.js defaults to `http://127.0.0.1:3000` for the API. `GET /healthz` checks process liveness, while `GET /readyz` checks the database and worker heartbeat.
 
-### Data Reset & Re-Seed Steps
-```bash
-# Docker HA stack — wipe Postgres volume and re-run migrations + demo seed cleanly
-cd backend
-docker compose down -v
-docker compose up -d --build
+### Local Demo Accounts
 
-# Local Direct Mode — re-run migrations, idempotent demo seed, and fixture regeneration
-cd backend
-npm run phase1 -- migrate
-npm run seed
-npm run sample:scenarios && npm run sample:generate
-```
+The local seed uses the default password `ChaBaganDemo!2026` unless you set `DEMO_USER_PASSWORD` for the seed process.
 
----
-
-## Demo Accounts & Server-Side RBAC
-
-For a local seeded database, the default demo password is **`ChaBaganDemo!2026`**.
-
-| Role | Email | Capabilities |
+| Role | Local demo email | Scope |
 | --- | --- | --- |
-| **`SRE`** | `sre@chabagan.ops` | Full incident, SLO, remediation, GLITCH AGENT, test email, Kill Switch, incident closure |
-| **`Platform Engineer`** | `platform@chabagan.ops` | Full SRE capabilities + GitOps / live source patch & rollback ownership |
-| **`Service Owner`** | `ledger.owner@chabagan.ops` / `payments.owner@chabagan.ops` | Team-scoped (`TEAM-LEDGER`, `TEAM-PAYMENTS`) attribution & plan decisions |
-| **`Engineering Manager`** | `manager@chabagan.ops` | Read-only oversight (`403 Forbidden` on mutating endpoints) |
+| SRE | `sre@chabagan.ops` | Incident operations, SLOs, remediation, and operational controls |
+| Platform engineer | `platform@chabagan.ops` | Platform operations and source patch or rollback approvals |
+| Service owner | `ledger.owner@chabagan.ops` or `payments.owner@chabagan.ops` | Attribution and remediation decisions scoped to the assigned team |
+| Engineering manager | `manager@chabagan.ops` | Read-only oversight |
 
----
+Generate the local scenario data with `npm run sample:scenarios` and `npm run sample:generate` from `backend/`. See the [demo guide](TEST_CASES.md) for the incident workflows and the [backend README](backend/README.md) for fixture import and replay.
 
-## Key API Endpoints
+## Architecture
 
-| Area | Endpoints |
+```mermaid
+flowchart LR
+  Console["Next.js operator console"] --> Proxy["Nginx in local Compose"]
+  Proxy --> API["NestJS API replicas"]
+  API --> Domain["Incident, SLO, attribution, and remediation domain"]
+  API --> Database[("PostgreSQL")]
+  Worker["Outbox and remediation worker"] --> Database
+  Domain --> Reasoning["Reasoning port with Gemini and rules adapters"]
+  API --> Telemetry["OpenTelemetry, Prometheus, Loki, and Tempo"]
+  API --> Gmail["Optional Gmail OAuth alerts"]
+  Worker --> Gmail
+```
+
+The diagram shows the local Compose topology. The backend follows a ports-and-adapters architecture, with domain logic in `backend/src/domain/` and external integrations in adapters. The build runs an [architecture test](backend/test/architecture/hexagonal-boundary.spec.ts) that enforces the domain import boundary.
+
+- **Incident operations** combine a lifecycle state machine, an approval and safety chain, idempotent commands, and a GitOps saga with compensation.
+- **GLITCH AGENT** checks proposed patches in an isolated sandbox, records a SHA-256 snapshot before applying a source patch, and supports rollback after failed verification.
+- **Agent governance** uses input checks, an allowlisted tool interface, output validation, code-enforced policy, and execution budgets. Gemini reasoning can fall back to deterministic rules when the provider is unavailable.
+- **Alerting** can send critical incident and approval notifications through Gmail OAuth. See the [frontend environment example](frontend/.env.example) and [backend environment example](backend/.env.example) for supported settings.
+
+### Repository Map
+
+| Path | Contents |
 | --- | --- |
-| **Auth & Profile** | `POST /auth/login`, `POST /auth/signup`, `GET /auth/me`, `PATCH /auth/me`, `POST /auth/change-password`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `POST /auth/logout` |
-| **GLITCH AGENT** | `GET /self-heal/status`, `GET /self-heal/cases`, `GET /self-heal/cases/:id`, `GET /self-heal/commits`, `GET /self-heal/stream` (SSE), `POST /self-heal/ingest`, `POST /self-heal/simulate`, `GET /self-heal/probe/:fault`, `POST /self-heal/cases/:id/approve`, `POST /self-heal/cases/:id/rollback`, `POST /self-heal/cases/:id/approve-commit`, `POST /self-heal/cases/:id/reject-commit` |
-| **Email Alerts** | `GET /notifications/email/status`, `POST /notifications/email/test` |
-| **Incidents & Agent** | `POST /fixtures/load`, `POST /incidents`, `GET /incidents`, `GET /incidents/:id`, `POST /incidents/:id/:command`, `POST /incidents/:id/execute`, `POST /incidents/:id/verify`, `POST /agent/run`, `GET /agent/status`, `POST /agent/kill-switch` |
-| **SLO & Meta** | `GET /services`, `GET /slo`, `PATCH /slo/:service`, `GET /slo/evaluate`, `GET /slo/export`, `GET /meta/status`, `GET /metrics`, `GET /healthz`, `GET /readyz` |
+| [`frontend/`](frontend/) | Next.js pages, console components, backend proxy, and event-stream route |
+| [`backend/src/domain/`](backend/src/domain/) | Domain model, use cases, ports, policies, and the bounded agent loop |
+| [`backend/src/adapters/`](backend/src/adapters/) | HTTP, CLI, worker, PostgreSQL, telemetry, reasoning, and Git adapters |
+| [`backend/typeorm/`](backend/typeorm/) | TypeORM migrations and demo seed |
+| [`backend/config/`](backend/config/) and [`backend/infra/`](backend/infra/) | Adapter configuration, policy, Nginx, and observability wiring |
+| [`backend/test/`](backend/test/) and [`backend/fixtures/`](backend/fixtures/) | Automated verification and scenario data |
 
----
+Switch between fixture or live telemetry, fixture or Git change events, rules or LLM reasoning, and simulated or local Git remediation via [adapter configuration](backend/config/adapters.config.yaml). The shipped service-mesh and Kubernetes scenarios use a simulated control plane. Production users should interpret the demo results in the context of the adapters and data sources configured for that environment.
 
-## Live Adapter Swap (Config Only — Zero Code Changes)
+## API Reference
 
-Switch any driven port in [`backend/config/adapters.config.yaml`](backend/config/adapters.config.yaml) or via environment variables:
+These are backend-relative paths. The frontend proxies ordinary API requests under `/api/ops/` and exposes a dedicated self-healing stream at `/api/self-heal/stream`. Console actions are subject to server-side role checks.
 
-| Port | Env / Config Key | Supported Adapters |
-| --- | --- | --- |
-| **Reasoning** | `REASONING_ADAPTER` (`reasoning`) | `llm` (Live AI + Circuit Breaker → Rules fallback) · `rules` (deterministic) · `fault` (Scenario R loop guard) |
-| **Telemetry** | `TELEMETRY_ADAPTER` (`telemetry`) | `fixture` · `live` (Prometheus/Collector failover, Loki, Tempo) |
-| **Change Events** | `CHANGE_EVENTS_ADAPTER` (`changeEvents`) | `fixture` · `git` (local Git commit history) |
-| **Remediation** | `REMEDIATION_ADAPTER` (`remediation`) | `simulated` · `git-pr` (real bare Git repo PR/merge/compensation) |
+| Area | Selected endpoints |
+| --- | --- |
+| Health and metrics | `GET /healthz`, `GET /readyz`, `GET /meta/status`, `GET /metrics` |
+| Services and SLOs | `GET /services`, `GET /slo`, `PATCH /slo/:service`, `GET /slo/export` |
+| Incidents and agent | `GET /incidents`, `GET /incidents/:id`, `GET /agent/status` |
+| Self-healing | `GET /self-heal/status`, `GET /self-heal/cases`, `GET /self-heal/cases/:id`, `GET /self-heal/stream` |
+| Account and alerts | `GET /auth/me`, `PATCH /auth/me`, `GET /notifications/email/status` |
 
----
+## Verification
 
-## 5 Code-Enforced Guardrail Layers (`backend/src/domain/agent/guardrails.ts`)
-
-1. **Input**: Redacts secrets & quarantines prompt-injection directives inside untrusted logs, commits, and webhooks (Scenario Q).
-2. **Tool**: Strict allowlisted tools, argument schema validation, path jail (blocks `.env`, keys, `guardrails.ts`, `safety-chain`, `rbac.ts`), no shell/cluster writes, and `idempotencyKey` on mutations.
-3. **Output**: Strict JSON schema parsing, evidence ID existence verification, and anti-fabricated-probability checks.
-4. **Policy**: Safety Chain overrides model; agent can never elevate autonomy or act under active Kill Switch / `L0`.
-5. **Budget**: Caps steps, tool calls, tokens, wall-clock time, actions/hour, and halts repeated identical tool loops (Scenario R).
-
----
-
-## Automated Verification Suite
+Run the backend and frontend commands from a fresh checkout after installing their dependencies.
 
 ```bash
-# Backend — Architecture boundary (2), TypeScript build, 0-warning oxlint, 225 unit/contract tests, 4 E2E tests
 cd backend
+npm ci
 npm run build
 npm run lint
 npm test
 npm run test:e2e
 
-# Frontend — 0-warning ESLint & Next.js 16 production build (all 18 routes)
 cd ../frontend
+npm ci
 npm run lint
 npm run build
 ```
 
-For full manual, API, webhook, and judge verification steps, see **[`TEST_CASES.md`](TEST_CASES.md)**.
+The [Phase 1 CI workflow](.github/workflows/phase1.yml) also runs PostgreSQL integration tests, restart and replay checks, and API/worker failover and telemetry outage checks against the Compose stack.
 
----
-
-## AI Approach, External Dependencies & Known Limitations
-
-### AI Integration (`GLITCH AGENT`)
-- **Bounded Agentic Architecture**: Runs a strictly bounded `Observe → Plan → Act → Reflect` loop via allowlisted tools (`query_metrics`, `query_logs`, `get_trace`, `list_changes`, `propose_attribution`, `propose_plan`, `open_revert_pr`, plus self-heal sandbox tools). The model never mutates incident state or writes directly to live files without passing code-enforced guardrails, isolated sandbox verification, and SHA-256 snapshot arming.
-- **Model & Resilient Fallback**: Uses Google Gemini (`GEMINI_MODEL`, default `gemini-flash-lite-latest`) wrapped in a Circuit Breaker, Bulkhead, and Retry Budget. If the API key is omitted, rate-limited, or unavailable, the reasoning port automatically falls back to the deterministic rules engine (`DeterministicRulesAdapter`) and labels the degraded reason on `GET /meta/status` and the Overview **Platform Meta · 14B** panel.
-
-### External Dependencies & Attribution
-- **Runtime & Frameworks**: Node.js 24, NestJS 12, TypeORM, PostgreSQL 18, Next.js 16 (Turbopack), React 19, Tailwind CSS, Lucide Icons, Vitest, Oxlint, ESLint.
-- **Local Observability & HA Stack (Optional / Free Local Docker)**: Nginx, OpenTelemetry Collector Contrib, Prometheus, Grafana Loki, Grafana Tempo.
-- **Optional Cloud Integrations**: Google Gemini API (`GEMINI_API_KEY`) for LLM reasoning; Gmail REST API OAuth2 (`GMAIL_*`) for live email alerts (falls back cleanly to structured console logger when disabled).
-
-### Known Limitations
-- **Simulated Service Mesh & Kubernetes**: Cluster rollout/mesh sync actions in `simulated-gitops.adapter.ts` simulate Istio/Argo CD/Flux behavior locally (no real K8s cluster is required); real Git PR workflows are backed by local bare repositories (`git-pr.adapter.ts`).
-- **In-Process Meta Counters**: Per-replica HTTP latency histograms and alert test toggles live in memory (routed sticky via Nginx `/meta/` in Docker HA) while durable incident state, outbox, worker heartbeats, audit events, and self-heal cases persist in PostgreSQL.
-- **Sandbox Runtime Inside Slim Containers**: TypeScript/JSON/YAML verification runs natively inside the container; Python syntax checks fall back gracefully if `python3` is absent in slim Node images.
-
----
-
-## Section 14D — Rules of Evidence & Verification Matrix
-
-Environment: Ubuntu Linux · Node.js 24 · Docker Compose HA (`postgres:18`, `api-1`, `api-2`, `worker`, `nginx:1.27`, `otelcol-contrib`, `prometheus`, `loki`, `tempo`) · Frontend Next.js 16 on `:3001`.
-
-| Capability / Check | Evidence Label | Verification Method & Observed Result |
-| --- | --- | --- |
-| Hexagonal Core Isolation & 10 Design Patterns | **`implemented`** | AST boundary test [`hexagonal-boundary.spec.ts`](backend/test/architecture/hexagonal-boundary.spec.ts) (`2/2` pass on every build) |
-| Part I & II Requirements (`R1–R17`) & 18 Scenarios (`A–R`) | **`implemented`** | `28/28` unit/contract test files (`225/225` tests) + `2/2` E2E files (`4/4` tests) + `0` lint warnings |
-| GLITCH AGENT Studio, Commit Approval Gate, Sandbox & SHA-256 Rollback | **`implemented`** | Live UI + SSE stream + `self-heal.spec.ts` + `self-heal.e2e-spec.ts` |
-| Critical Decision Email Alerts (Gmail OAuth2) | **`measured`** | Live Gmail REST API delivery verified across critical events (`19/19` sent, `0` failed; unit tested in `email-alert.spec.ts`) |
-| HA Load, Concurrency & Idempotency Replay | **`measured`** | `/api/demo/tests` load suite (10 concurrent users × 5s across `/healthz`, `/services`, `/slo`, `POST /incidents` replay on Nginx `:8080`): **7,656 requests, 0 errors, 1 effect / 2 audit rows on replay** |
-| Platform Meta-Observability (`R13` / `14B`) | **`measured`** | Live `GET /meta/status` on `:8080` (`p50=1ms`, `p95=33ms`, `p99=109ms` vs `500ms` objective), Watchdog `ALIVE`, 3 alerts firing/clearing live in Overview UI, `/metrics` Prometheus scrape |
-| OTel Collector 90s Outage & API/Worker Failover | **`measured`** | GitHub Actions `Phase 1` CI workflow (`verify` passed end-to-end against live Docker Compose stack) |
-| Service Mesh / Kubernetes Cluster Control Plane & Fixtures (`A–R`) | **`simulated`** | Deterministic compact fixtures (`npm run sample:scenarios && npm run sample:generate`) + `SimulatedGitOpsAdapter` (swappable via config to `GitPrAdapter` / live OTel adapters) |
-| Live Multi-Region Istio Admission Webhook & Raft Outbox | **`proposed`** | Future production cluster extension beyond local hackathon scope |
-
----
+| Evidence | Where to look |
+| --- | --- |
+| Requirements R1–R17 and scenarios A–R | [Delivery map](backend/docs/phase-map.md) and [master verification guide](TEST_CASES.md) |
+| Self-healing, approval, verification, and rollback | [GLITCH AGENT verification guide](GLITCH_AGENT_TEST_CASES.md), [unit tests](backend/test/unit/self-heal/self-heal.spec.ts), and [end-to-end tests](backend/test/e2e/self-heal.e2e-spec.ts) |
+| Platform meta-observability, idempotency, and failover | [Judge demo](backend/docs/judge-demo.md), [Phase 1 CI](.github/workflows/phase1.yml), and [implementation handoff](HANDOFF.md) |
+| Design decisions and system boundaries | [C4 diagrams](backend/docs/c4-architecture.md) and [architecture decision records](backend/docs/adr/) |
 
 ## License
 
-See [LICENSE](LICENSE).
+[MIT](LICENSE)
