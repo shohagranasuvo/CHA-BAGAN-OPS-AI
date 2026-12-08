@@ -4,6 +4,33 @@ Autonomous Service Mesh, FinTech Incident Operations & Universal Backend Self-He
 
 Implements the complete **8-stage agentic workflow** (`Collect → Observe → Correlate → Attribute → Decide → Remediate → Verify → Learn`) across **Part I (R1–R6, Scenarios A–H)**, **Part II (R7–R17, Scenarios I–R)**, and **GLITCH AGENT** (Universal Real-Time Autonomous Self-Healing Studio, Git Commit Approval Gate, Isolated Patch Sandbox with SHA-256 Auto-Rollback, and Critical Email Alert System) — built on strict **Hexagonal Architecture** with **code-enforced guardrails outside the LLM**.
 
+## Live Deployment
+
+[Open the operator console on Vercel](https://cha-bagan-ops-ai-rho.vercel.app). The public entry point opens the sign-in screen. After signing in, the console provides views for incidents, SLOs, attribution, remediation, audit, and GLITCH AGENT.
+
+| Component | Deployment | Health check |
+| --- | --- | --- |
+| Frontend | Next.js on Vercel | [Frontend-to-API proxy](https://cha-bagan-ops-ai-rho.vercel.app/api/ops/healthz) |
+| Backend | NestJS on Railway | [Railway API](https://backend-production-c49edbf5.up.railway.app/healthz) |
+
+The [deployment workflow](.github/workflows/deploy.yml) runs both jobs on pushes to `main` and supports manual runs. The Vercel project builds from `frontend/` and uses `BACKEND_URL` as the API origin for `/api/ops/*` and the self-healing event stream. The Railway deployment builds from `backend/`. The repository's [Docker Compose stack](backend/docker-compose.yml) provides the local high-availability setup with PostgreSQL, two API replicas, an outbox worker, and Nginx.
+
+## Screenshots
+
+| Sign in | Create an account |
+| --- | --- |
+| [![Live CHA-BAGAN sign-in page](docs/images/live-sign-in.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/login) | [![Live CHA-BAGAN registration page](docs/images/live-sign-up.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/signup) |
+
+## Project Layout
+
+| Path | Contents |
+| --- | --- |
+| [`frontend/`](frontend/) | Next.js operator console, authentication screens, API proxy, and event streaming |
+| [`backend/src/domain/`](backend/src/domain/) | Incident lifecycle, SLO evaluation, attribution, remediation policy, and agent use cases |
+| [`backend/src/adapters/`](backend/src/adapters/) | HTTP and worker entry points, PostgreSQL persistence, telemetry, reasoning, and GitOps adapters |
+| [`backend/config/`](backend/config/) and [`backend/infra/`](backend/infra/) | Adapter and policy configuration, Nginx, and observability configuration |
+| [`backend/test/`](backend/test/) and [`backend/fixtures/`](backend/fixtures/) | Automated checks and deterministic demo data |
+
 ---
 
 ## Key Capabilities
@@ -58,6 +85,7 @@ flowchart LR
 - **10 Core Design Patterns**: Pipes & Filters, Strategy + Specification, Chain of Responsibility (8-guard safety gate), 10-state Lifecycle State Machine, Command + GitOps Saga with reverse compensations, Transactional Outbox (`FOR UPDATE SKIP LOCKED`), Event Sourcing + CQRS, Anti-Corruption Layer, Circuit Breaker / Bulkhead / Retry Budget, and Observer / Domain Events.
 - **Additional Docs**:
   - [Master Test Cases & Demo Guide (`TEST_CASES.md`)](TEST_CASES.md)
+  - [GLITCH AGENT Verification Cases](GLITCH_AGENT_TEST_CASES.md)
   - [C4 Context & Container Diagrams](backend/docs/c4-architecture.md)
   - [Architecture Decision Records (ADRs 001–009)](backend/docs/adr/)
   - [Phase Delivery Map](backend/docs/phase-map.md) · [Judge Demo Script](backend/docs/judge-demo.md)
@@ -85,8 +113,8 @@ curl -fsS http://localhost:8080/ready
 curl -fsS http://localhost:8080/meta/status
 curl -fsS http://localhost:8080/notifications/email/status
 
-# 4. In a second terminal, start the Next.js Operator Console (:3001) pointed at Nginx (:8080)
-cd ../frontend
+# 4. In a second terminal opened at the repository root, start the console
+cd frontend
 npm ci
 BACKEND_URL=http://127.0.0.1:8080 npm run dev
 ```
@@ -98,6 +126,8 @@ Open **`http://localhost:3001`**.
 ```bash
 # Terminal 1 — Backend API (:3000)
 cd backend
+cp .env.example .env
+# Set DATABASE_URL for your PostgreSQL instance and configure TLS in .env.
 npm ci
 npm run build
 npm run phase1 -- migrate
@@ -132,7 +162,7 @@ npm run sample:scenarios && npm run sample:generate
 
 ## Demo Accounts & Server-Side RBAC
 
-Default password for all seeded demo users: **`ChaBaganDemo!2026`**
+For a local seeded database, the default demo password is **`ChaBaganDemo!2026`**.
 
 | Role | Email | Capabilities |
 | --- | --- | --- |
@@ -205,7 +235,7 @@ For full manual, API, webhook, and judge verification steps, see **[`TEST_CASES.
 - **Model & Resilient Fallback**: Uses Google Gemini (`GEMINI_MODEL`, default `gemini-flash-lite-latest`) wrapped in a Circuit Breaker, Bulkhead, and Retry Budget. If the API key is omitted, rate-limited, or unavailable, the reasoning port automatically falls back to the deterministic rules engine (`DeterministicRulesAdapter`) and labels the degraded reason on `GET /meta/status` and the Overview **Platform Meta · 14B** panel.
 
 ### External Dependencies & Attribution
-- **Runtime & Frameworks**: Node.js 24, NestJS 11, TypeORM, PostgreSQL 18, Next.js 16 (Turbopack), React 19, Tailwind CSS, Lucide Icons, Vitest, Oxlint, ESLint.
+- **Runtime & Frameworks**: Node.js 24, NestJS 12, TypeORM, PostgreSQL 18, Next.js 16 (Turbopack), React 19, Tailwind CSS, Lucide Icons, Vitest, Oxlint, ESLint.
 - **Local Observability & HA Stack (Optional / Free Local Docker)**: Nginx, OpenTelemetry Collector Contrib, Prometheus, Grafana Loki, Grafana Tempo.
 - **Optional Cloud Integrations**: Google Gemini API (`GEMINI_API_KEY`) for LLM reasoning; Gmail REST API OAuth2 (`GMAIL_*`) for live email alerts (falls back cleanly to structured console logger when disabled).
 
