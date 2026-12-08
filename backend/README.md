@@ -264,7 +264,7 @@ Five guardrail layers run in code, outside the model:
 Reasoning adapters are swapped by config only, with `reasoning:` in `config/adapters.config.yaml` or `REASONING_ADAPTER`:
 
 - `rules` (default): deterministic. It uses the tools, then proposes exactly what the engine found.
-- `llm`: Claude through the Anthropic SDK. The model is `REASONING_MODEL`, default `claude-opus-5-5`, and it needs `ANTHROPIC_API_KEY`. A failure or refusal falls back to `rules`, and the fallback is recorded.
+- `llm`: Google Gemini. Set `GEMINI_API_KEY` for live reasoning. `GEMINI_MODEL` overrides the configured model, which defaults to `gemini-flash-lite-latest`. The adapter records when it falls back to deterministic rules.
 - `fault`: replays `fixtures/agentic/llm-faults.json`. This is Scenario R.
 
 Scenario results:
@@ -283,7 +283,7 @@ Scenario results:
 Labelling (14D):
 
 - Implemented: guardrails, loop, trajectory, kill switch and the rules and fault adapters.
-- Implemented but not exercised in CI: the Claude adapter, which needs an API key.
+- Live provider verification requires a Gemini API key.
 - Simulated: Scenario Q and R fixtures.
 
 Tests are in `test/unit/agent/phase7.spec.ts`. The design record is [ADR 009](docs/adr/009-bounded-agent-loop.md).
