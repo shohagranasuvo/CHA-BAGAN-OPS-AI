@@ -6,13 +6,45 @@ CHA-BAGAN OPS AI is a FinTech incident operations console and backend self-heali
 
 ## Screenshots
 
+### Overview
+
 [![Live CHA-BAGAN dashboard showing Scenario A incident status, SLO burn rate, and root-cause attribution](docs/images/live-dashboard.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/)
 
 The signed-in Overview shows Scenario A, with the GLITCH AGENT summary, incident status, error budget, and root-cause attribution.
 
+### Incident operations
+
+| Incidents | SLO and burn rate |
+| --- | --- |
+| [![Incident totals, lifecycle status, affected services, and daily severity](docs/images/console/incidents.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/incidents) | [![Service error budgets, multi-window burn alerts, and excluded errors](docs/images/console/slo.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/slo) |
+
+| Attribution | Remediation |
+| --- | --- |
+| [![Root-cause evidence, changed service settings, and blast radius](docs/images/console/attribution.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/attribution) | [![Remediation safety checks, required approval, recovery ladder, and risk map](docs/images/console/remediation.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/remediation) |
+
+### Agent, audit, and tests
+
+| GLITCH AGENT Studio | Agent inputs |
+| --- | --- |
+| [![GLITCH AGENT outcomes, tool latency, and five guardrail layers](docs/images/console/glitch-agent.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/self-heal) | [![GLITCH AGENT input controls for JSON, Git diffs, webhooks, and Fault Lab](docs/images/console/glitch-agent-input.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/self-heal) |
+
+| Audit trail | Test runner |
+| --- | --- |
+| [![Audit event counts, agent timing, and evidence categories](docs/images/console/audit.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/audit) | [![Unit and contract testing, load and concurrency testing, and GLITCH AGENT checks](docs/images/console/tests.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/tests) |
+
+### Account and recovery
+
 | Sign in | Create an account |
 | --- | --- |
 | [![CHA-BAGAN sign-in screen on Vercel](docs/images/live-sign-in.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/login) | [![CHA-BAGAN registration screen on Vercel](docs/images/live-sign-up.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/signup) |
+
+| Profile controls | Change password |
+| --- | --- |
+| [![Profile header with the change-password link and personal fields cropped out](docs/images/console/profile.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/profile) | [![Empty password change form with password requirements](docs/images/console/change-password.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/change-password) |
+
+| Request a reset link | Expired reset link |
+| --- | --- |
+| [![Password recovery form for requesting a reset email](docs/images/console/forgot-password.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/forgot-password) | [![Expired reset link screen with an option to request a new link](docs/images/console/reset-link-expired.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/reset-password) |
 
 ## Operator Console
 
