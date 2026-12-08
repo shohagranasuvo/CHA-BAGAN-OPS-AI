@@ -6,6 +6,10 @@ CHA-BAGAN OPS AI is a FinTech incident operations console and backend self-heali
 
 ## Screenshots
 
+[![Live CHA-BAGAN dashboard showing Scenario A incident status, SLO burn rate, and root-cause attribution](docs/images/live-dashboard.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/)
+
+The signed-in Overview shows Scenario A, with the GLITCH AGENT summary, incident status, error budget, and root-cause attribution.
+
 | Sign in | Create an account |
 | --- | --- |
 | [![CHA-BAGAN sign-in screen on Vercel](docs/images/live-sign-in.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/login) | [![CHA-BAGAN registration screen on Vercel](docs/images/live-sign-up.jpg)](https://cha-bagan-ops-ai-rho.vercel.app/signup) |
