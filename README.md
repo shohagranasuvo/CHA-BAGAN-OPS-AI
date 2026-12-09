@@ -4,6 +4,17 @@ CHA-BAGAN OPS AI is a FinTech incident operations console and backend self-heali
 
 **[Open the live operator console](https://cha-bagan-ops-ai-rho.vercel.app)** · [Run locally](#run-locally) · [Architecture](#architecture) · [Verification](#verification)
 
+## Two-minute judge tour
+
+Follow Scenario A, a simulated payment-service incident. Start with the screenshots below to see the full story without signing in.
+
+| Step | What to look for |
+| --- | --- |
+| 1. Spot the incident | [Overview screenshot](docs/images/live-dashboard.jpg) · Read the incident status and error-budget burn. |
+| 2. Trace the cause | [Attribution screenshot](docs/images/console/attribution.jpg) · Connect the changed service setting to the evidence and blast radius. |
+| 3. Review the proposed response | [Remediation screenshot](docs/images/console/remediation.jpg) · Check the safety gates, approval requirements, and recovery ladder. |
+| 4. Find the evidence | [Audit screenshot](docs/images/console/audit.jpg) · See where the console records evidence categories and agent timing. |
+
 ## Screenshots
 
 ### Overview
